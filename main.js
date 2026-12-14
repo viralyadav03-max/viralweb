@@ -12,7 +12,7 @@
 
   // DOM Elements
   const canvas = document.getElementById('frame-canvas');
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas ? canvas.getContext('2d', { alpha: false }) : null;
   const loader = document.getElementById('loader');
   const loaderPercent = document.getElementById('loader-percent');
   const progressCircle = document.getElementById('progress-circle');
@@ -171,7 +171,7 @@
   // Update target frame from window scroll position
   function updateScrollState() {
     const scrollY = window.scrollY || window.pageYOffset;
-    
+
     // Map animation smoothly across full page scroll
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     if (maxScroll > 0) {
@@ -319,7 +319,7 @@
     if (isLoaded) return;
     isLoaded = true;
 
-    const delay = instant ? 60 : 200;
+    const delay = instant ? 50 : 180;
     setTimeout(() => {
       if (loader) loader.classList.add('loaded');
       document.body.classList.add('hero-tools-ready');
@@ -429,7 +429,7 @@
     let videosHydrated = false;
     let resumeTimeout = null;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) {
       baseSpeed = 0;
       targetSpeed = 0;
@@ -458,24 +458,14 @@
       const halfVp = vpWidth / 2;
 
       items.forEach((item, index) => {
-        // Calculate continuous wrapping position
         let rawPos = (currentX + index * spacing) % totalWidth;
         if (rawPos < 0) rawPos += totalWidth;
 
-        // Center position relative to screen center
-        let x = rawPos - (totalWidth / 2);
-
-        // Normalize across viewport for 3D curved perspective
+        const x = rawPos - (totalWidth / 2);
         const nx = x / halfVp;
-
-        // 3D Curvature:
-        // Left side cards rotate inward to the right; Right side cards rotate inward to the left
         const rotateY = -nx * 24;
-        // Arc depth: edges curve away
         const z = -Math.pow(Math.min(Math.abs(nx), 2.2), 1.25) * 85;
-        // Subtle scale hierarchy: center card is hero (scale 1.0)
         const scale = Math.max(0.78, 1.0 - Math.min(Math.abs(nx) * 0.08, 0.20));
-        // Z-Index ordering
         const zIndex = Math.round(100 - Math.abs(nx) * 50);
 
         item.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
@@ -483,7 +473,6 @@
       });
     }
 
-    // Video Playback Control (Lazy-hydrate and autoplay only when visible)
     function ensureReelsHydrated() {
       if (videosHydrated) return;
       videosHydrated = true;
@@ -517,7 +506,6 @@
       });
     }
 
-    // Hover Event Listeners (Pauses gallery movement on hover on desktop/tablet only)
     items.forEach(item => {
       item.addEventListener('mouseenter', () => {
         if (!checkIsMobile()) {
@@ -533,7 +521,6 @@
         }
       });
 
-      // Tap / Click to toggle video audio or play state
       item.addEventListener('click', () => {
         if (isDragging) return;
         const video = item.querySelector('.reel-video-element');
@@ -547,7 +534,6 @@
       });
     });
 
-    // Pointer / Drag Events
     function onPointerDown(e) {
       if (e.button !== undefined && e.button !== 0) return;
       isDragging = true;
@@ -564,7 +550,6 @@
       const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
       const clientY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
 
-      // On mobile touch devices, if user is scrolling vertically down the page, don't trap the gesture
       if (isTouchAction && checkIsMobile()) {
         const diffY = Math.abs(clientY - startY);
         const diffX = Math.abs(clientX - startX);
@@ -591,7 +576,7 @@
       if (resumeTimeout) clearTimeout(resumeTimeout);
       resumeTimeout = setTimeout(() => {
         if (isMobile) {
-          targetSpeed = 0.85; // Continuous sliding from left to right on mobile
+          targetSpeed = 0.85;
         } else if (!prefersReducedMotion) {
           targetSpeed = baseSpeed;
         }
@@ -607,17 +592,14 @@
     window.addEventListener('touchend', onPointerUp);
     window.addEventListener('touchcancel', onPointerUp);
 
-    // Animation Render Loop
     function animationLoop() {
       const isMobile = checkIsMobile();
       if (isVisible) {
-        // On mobile, hovering does not pause the carousel so continuous auto-sliding continues uninterrupted
         const effectiveHovered = isMobile ? false : isHovered;
 
         if (effectiveHovered || isDragging) {
           currentSpeed += (0 - currentSpeed) * 0.14;
         } else {
-          // On mobile, auto-slides continuously horizontally from left to right
           const speedTarget = isMobile ? 0.85 : (prefersReducedMotion ? 0 : baseSpeed);
           currentSpeed += (speedTarget - currentSpeed) * 0.05;
         }
@@ -625,7 +607,6 @@
         if (Math.abs(currentSpeed) > 0.001) {
           currentX += currentSpeed;
 
-          // Normalize currentX within [0, totalWidth) for infinite seamless looping
           const spacing = getCardSpacing();
           const totalWidth = count * spacing;
           if (totalWidth > 0) {
@@ -643,7 +624,6 @@
       requestAnimationFrame(animationLoop);
     }
 
-    // Viewport Intersection Observer (pre-hydrate 650px before entering; play only while visible)
     if ('IntersectionObserver' in window) {
       const preloadObserver = new IntersectionObserver((entries, obs) => {
         entries.forEach(entry => {
@@ -672,7 +652,6 @@
       startAllVideos();
     }
 
-    // Initialize
     window.addEventListener('resize', renderGallery, { passive: true });
     renderGallery();
     requestAnimationFrame(animationLoop);
@@ -707,7 +686,6 @@
     }
 
     function renderStack() {
-      // Base top-left offset for the 2nd stacked card (exact reference screenshot match)
       const stackOffset = {
         x: -44,
         y: -32,
@@ -715,7 +693,6 @@
         scale: 0.94
       };
 
-      // Card 0 (Front initially): Transitions downward & backward between 0.00 and 0.85
       const transitionEnd = 0.85;
       const t = Math.max(0, Math.min(1, currentProgress / transitionEnd));
       const ease = cubicEase(t);
@@ -741,7 +718,6 @@
         }
       }
 
-      // Card 1 (Stacked Behind initially): Steps smoothly forward from offset to active front
       if (cards[1]) {
         const x = (1 - ease) * stackOffset.x;
         const y = (1 - ease) * stackOffset.y;
@@ -832,7 +808,7 @@
 
     if (!section || cards.length === 0 || !instaImage) return;
 
-    const images = [
+    const posterImages = [
       'Social Media/1.png',
       'Social Media/2.png',
       'Social Media/3.png',
@@ -841,9 +817,9 @@
       'Social Media/6.png'
     ];
 
-    const N = images.length;
-    const baseCenterIndex = 2; // Image 3 initially at center in phone
-    const totalScrollSteps = 6; // Completes 6 steps through the carousel
+    const N = posterImages.length;
+    const baseCenterIndex = 2;
+    const totalScrollSteps = 6;
 
     let targetProgress = 0;
     let currentProgress = 0;
@@ -861,9 +837,8 @@
     }
 
     function renderConveyor() {
-      // Step value increases as user scrolls down: 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8
       const currentStep = baseCenterIndex + (currentProgress * totalScrollSteps);
-      
+
       const viewportWidth = window.innerWidth;
       const isMobileSmall = viewportWidth <= 480;
       const isMobile = viewportWidth <= 768;
@@ -873,16 +848,12 @@
       const pitch = cardWidth + gap;
 
       cards.forEach((card, idx) => {
-        // diff: difference from current center step
         let diff = (idx - currentStep) % N;
         while (diff < -N / 2) diff += N;
         while (diff >= N / 2) diff -= N;
 
-        // When scrolling down, currentStep increases => diff decreases => x moves toward negative (LEFT)
         const x = diff * pitch;
         const absDiff = Math.abs(diff);
-
-        // Subtle 3D depth and scale styling
         const scale = Math.max(0.72, 1 - absDiff * 0.08);
         const opacity = Math.max(0, 1 - Math.max(0, absDiff - 1.8) * 0.45);
         const zIndex = Math.round(20 - absDiff * 3);
@@ -892,14 +863,13 @@
         card.style.zIndex = zIndex;
       });
 
-      // Update Instagram screen with the closest center image
       const activeIdx = ((Math.round(currentStep) % N) + N) % N;
       if (activeIdx !== currentActiveIndex) {
         currentActiveIndex = activeIdx;
         instaImage.style.opacity = '0.4';
         instaImage.style.transform = 'scale(0.96)';
         setTimeout(() => {
-          instaImage.src = images[currentActiveIndex];
+          instaImage.src = posterImages[currentActiveIndex];
           instaImage.style.opacity = '1';
           instaImage.style.transform = 'scale(1)';
         }, 60);
@@ -961,11 +931,20 @@
 
     if (!section || !pinTrack || !stage || milestones.length === 0) return;
 
+    const NODE_THRESHOLDS = [0, 0.24, 0.49, 0.74, 0.985];
+    const NODE_SCROLL_TARGETS = [0.02, 0.23, 0.445, 0.66, 0.90];
+    let targetLine = 0;
+    let currentLine = 0;
+    let hasEntered = false;
+    let activeIndex = -1;
+    let isVisible = false;
+    let rafId = null;
+
     function sync2022Videos(showVideos) {
       if (videos2022Wrap) {
         videos2022Wrap.classList.toggle('is-visible', showVideos);
       }
-      const shouldPlay = (showVideos || window.innerWidth <= 768) && isVisible;
+      const shouldPlay = (showVideos || isMobileViewport()) && isVisible;
       if (shouldPlay) {
         hydrateVideos(videos2022, 'auto');
       }
@@ -992,15 +971,6 @@
       sync2022Videos(true);
       return;
     }
-
-    const NODE_THRESHOLDS = [0, 0.24, 0.49, 0.74, 0.985];
-    const NODE_SCROLL_TARGETS = [0.02, 0.23, 0.445, 0.66, 0.90];
-    let targetLine = 0;
-    let currentLine = 0;
-    let hasEntered = false;
-    let activeIndex = -1;
-    let isVisible = false;
-    let rafId = null;
 
     function applyMilestoneStates(nextIndex, lineValue) {
       if (nextIndex === activeIndex && lineValue === undefined) return;
@@ -1031,9 +1001,7 @@
     }
 
     function updateEvolution() {
-      const isMobile = window.innerWidth <= 768;
-
-      if (isMobile) {
+      if (isMobileViewport()) {
         const stageRect = stage.getBoundingClientRect();
         const triggerY = window.innerHeight * 0.58;
         const denom = Math.max(1, stageRect.height - 40);
@@ -1074,7 +1042,7 @@
     }
 
     function renderLine() {
-      if (window.innerWidth > 768 && lineFill) {
+      if (!isMobileViewport() && lineFill) {
         lineFill.style.transform = `scaleY(${currentLine.toFixed(4)})`;
         const nextActive = getActiveIndexForLine(currentLine, hasEntered);
         if (nextActive !== activeIndex) {
@@ -1109,7 +1077,7 @@
 
     nodes.forEach((node, idx) => {
       node.addEventListener('click', () => {
-        if (window.innerWidth <= 768) {
+        if (isMobileViewport()) {
           milestones[idx]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
@@ -1166,12 +1134,15 @@
   window.addEventListener('scroll', updateScrollState, { passive: true });
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
-  // Initialize
-  initScrollReveal();
-  initEvolutionTimeline();
-  initNaviSaviReelsGallery();
-  initProductLaunchScrollStack();
-  initSocialMediaPostersConveyor();
-  resizeCanvas();
-  preloadImages();
+  // Initialize safely so loader never gets blocked by an unexpected section error
+  try {
+    initScrollReveal();
+    initEvolutionTimeline();
+    initNaviSaviReelsGallery();
+    initProductLaunchScrollStack();
+    initSocialMediaPostersConveyor();
+    resizeCanvas();
+  } finally {
+    preloadImages();
+  }
 })();
