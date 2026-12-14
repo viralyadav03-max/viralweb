@@ -3216,25 +3216,33 @@ body {
     gap: 28px;
   }
 
+  .evolution-intro {
+    max-width: 55%;
+  }
+
   .evolution-grid {
-    grid-template-columns: 165px minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: 125px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .evolution-milestone[data-milestone="0"] .milestone-header-block {
+    max-width: 55%;
   }
 
   .evolution-2022-videos {
-    right: 20px;
-    width: clamp(260px, 31vw, 340px);
-    height: clamp(180px, 26vh, 250px);
+    right: 16px;
+    width: clamp(235px, 31vw, 320px);
+    height: clamp(175px, 24vh, 240px);
   }
 
   .evolution-video-card {
-    height: clamp(160px, 23vh, 225px);
+    height: clamp(160px, 22vh, 215px);
   }
 
-  .card-fan-1 { --fan-x: -76px; }
-  .card-fan-2 { --fan-x: -25px; }
-  .card-fan-3 { --fan-x: 25px; }
-  .card-fan-4 { --fan-x: 76px; }
+  .card-fan-1 { --fan-x: -58px; --fan-y: 12px; --fan-rot: -12deg; }
+  .card-fan-2 { --fan-x: -19px; --fan-y: 2px; --fan-rot: -4deg; }
+  .card-fan-3 { --fan-x: 19px; --fan-y: 2px; --fan-rot: 4deg; }
+  .card-fan-4 { --fan-x: 58px; --fan-y: 12px; --fan-rot: 12deg; }
   
   .experience-showcase-grid {
     grid-template-columns: 1fr;
@@ -3645,7 +3653,20 @@ body {
   }
 
   .evolution-intro {
+    max-width: 100%;
     padding: 0;
+  }
+
+  .evolution-milestone[data-milestone="0"] .milestone-header-block {
+    max-width: 100%;
+  }
+
+  .about-headline {
+    font-size: clamp(1.25rem, 5.2vw, 1.55rem);
+  }
+
+  .about-right-text {
+    gap: 14px;
   }
 
   .evolution-2022-videos {
@@ -4077,6 +4098,19 @@ body {
   .hero-stat-label {
     font-size: 9.5px;
   }
+
+  .evolution-2022-videos {
+    height: 195px;
+  }
+
+  .evolution-video-card {
+    height: 168px;
+  }
+
+  .card-fan-1 { --fan-x: -54px; --fan-y: 10px; --fan-rot: -12deg; }
+  .card-fan-2 { --fan-x: -18px; --fan-y: 2px; --fan-rot: -4deg; }
+  .card-fan-3 { --fan-x: 18px; --fan-y: 2px; --fan-rot: 4deg; }
+  .card-fan-4 { --fan-x: 54px; --fan-y: 10px; --fan-rot: 12deg; }
 
   .phone-mockup-wrapper {
     width: 190px;
