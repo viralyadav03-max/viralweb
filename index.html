@@ -34,7 +34,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=20261214_14">
+  <link rel="preload" as="image" href="frames_compressed_high_quality/frame_000000.jpg" media="(min-width: 769px)">
+  <link rel="preload" as="image" href="hero_face_clean.jpg" media="(max-width: 768px)">
+  <link rel="stylesheet" href="style.css?v=20261214_15">
 </head>
 <body>
   <!-- Preloader Screen -->
@@ -426,7 +428,7 @@
               <div class="line-trail"></div>
             </div>
             <div class="about-image-wrapper">
-              <img src="viral_portrait_suit.jpg?v=2" alt="Viral Yadav Portrait" class="about-image">
+              <img src="viral_portrait_suit.jpg?v=2" alt="Viral Yadav Portrait" class="about-image" loading="lazy" decoding="async">
             </div>
           </div>
 
@@ -462,11 +464,11 @@
     <section class="client-logos-section">
       <div class="section-container">
         <div class="logos-grid">
-          <div class="logo-item"><img src="logo_growify.png" alt="Growify"></div>
-          <div class="logo-item"><img src="logo_nuna.png" alt="Nuna"></div>
-          <div class="logo-item"><img src="logo_secretescapes.png" alt="Secret Escapes"></div>
-          <div class="logo-item"><img src="logo_navisavi.png" alt="NaviSavi"></div>
-          <div class="logo-item"><img src="logo_travassa.png" alt="Travassa Holidays"></div>
+          <div class="logo-item"><img src="logo_growify.png" alt="Growify" loading="lazy" decoding="async"></div>
+          <div class="logo-item"><img src="logo_nuna.png" alt="Nuna" loading="lazy" decoding="async"></div>
+          <div class="logo-item"><img src="logo_secretescapes.png" alt="Secret Escapes" loading="lazy" decoding="async"></div>
+          <div class="logo-item"><img src="logo_navisavi.png" alt="NaviSavi" loading="lazy" decoding="async"></div>
+          <div class="logo-item"><img src="logo_travassa.png" alt="Travassa Holidays" loading="lazy" decoding="async"></div>
         </div>
       </div>
     </section>
@@ -488,7 +490,7 @@
           <!-- Left Column: Company Showcase Image with Scroll Entrance Animation -->
           <div class="experience-media-col scroll-reveal-up">
             <div class="experience-media-card">
-              <img src="navisavi_showcase.png" alt="NaviSavi Travel App" class="experience-showcase-img">
+              <img src="navisavi_showcase.png" alt="NaviSavi Travel App" class="experience-showcase-img" loading="lazy" decoding="async">
             </div>
           </div>
 
@@ -545,16 +547,16 @@
               <!-- 2022 Featured Videos (4-Card Fanned Deck, Fade in on 2022, Fade out on 2023+) -->
               <div class="evolution-2022-videos" id="evolution2022Videos" aria-label="2022 creative work previews">
                 <div class="evolution-video-card card-fan-1">
-                  <video class="evolution-video" src="Evolution/2_indonesia.mp4" playsinline muted loop autoplay preload="auto"></video>
+                  <video class="evolution-video" data-src="Evolution/2_indonesia.mp4" playsinline muted loop preload="none"></video>
                 </div>
                 <div class="evolution-video-card card-fan-2">
-                  <video class="evolution-video" src="Evolution/drone_5june.mp4" playsinline muted loop autoplay preload="auto"></video>
+                  <video class="evolution-video" data-src="Evolution/drone_5june.mp4" playsinline muted loop preload="none"></video>
                 </div>
                 <div class="evolution-video-card card-fan-3">
-                  <video class="evolution-video" src="Evolution/video3.mp4" playsinline muted loop autoplay preload="auto"></video>
+                  <video class="evolution-video" data-src="Evolution/video3.mp4" playsinline muted loop preload="none"></video>
                 </div>
                 <div class="evolution-video-card card-fan-4">
-                  <video class="evolution-video" src="Evolution/malaysia_2jun.mp4" playsinline muted loop autoplay preload="auto"></video>
+                  <video class="evolution-video" data-src="Evolution/malaysia_2jun.mp4" playsinline muted loop preload="none"></video>
                 </div>
               </div>
 
@@ -697,77 +699,77 @@
             <!-- Video Reel 1 -->
             <div class="reel-item" data-index="0">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/AD%204.mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/AD%204.mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 2 -->
             <div class="reel-item" data-index="1">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Ad%20-05%20(2).mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Ad%20-05%20(2).mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 3 -->
             <div class="reel-item" data-index="2">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Ad%201.mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Ad%201.mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 4 -->
             <div class="reel-item" data-index="3">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Ad%202.zip.mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Ad%202.zip.mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 5 -->
             <div class="reel-item" data-index="4">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Ad%203%20with%20Subtitles%20(2).mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Ad%203%20with%20Subtitles%20(2).mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 6 -->
             <div class="reel-item" data-index="5">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Ad%203.mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Ad%203.mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 7 -->
             <div class="reel-item" data-index="6">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Longer%20(1).mov" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Longer%20(1).mov" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 8 -->
             <div class="reel-item" data-index="7">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Sally%20Version%20(1).MP4" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Sally%20Version%20(1).MP4" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 9 -->
             <div class="reel-item" data-index="8">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/Vertical.mp4" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/Vertical.mp4" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 10 -->
             <div class="reel-item" data-index="9">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/C2333_2.mp4" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/C2333_2.mp4" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
             <!-- Video Reel 11 -->
             <div class="reel-item" data-index="10">
               <div class="reel-inner">
-                <video class="reel-video-element" src="Reels/🇾🇪%20Yemen%20is%20unlike%20anywhere%20else%20on%20Earth.A%20land%20of%20ancient%20cities,%20dramatic%20mountains,%20vast%20d.mp4" playsinline muted loop autoplay preload="auto"></video>
+                <video class="reel-video-element" data-src="Reels/🇾🇪%20Yemen%20is%20unlike%20anywhere%20else%20on%20Earth.A%20land%20of%20ancient%20cities,%20dramatic%20mountains,%20vast%20d.mp4" playsinline muted loop preload="none"></video>
               </div>
             </div>
 
@@ -798,14 +800,14 @@
                 <!-- Video Layer 1 (Front / Active Initially) -->
                 <div class="launch-card" data-step="0">
                   <div class="launch-card-inner">
-                    <video class="launch-video" src="Product%20Launch/NaviSavi%20x%20Dataiera%20Discover,%20Plan,%20and%20Book%20%5B2026%20-%20Coming%20Soon%5D%20-%20NaviSavi%20(1080p,%20h264).mp4" playsinline muted loop autoplay preload="auto"></video>
+                    <video class="launch-video" data-src="Product%20Launch/NaviSavi%20x%20Dataiera%20Discover,%20Plan,%20and%20Book%20%5B2026%20-%20Coming%20Soon%5D%20-%20NaviSavi%20(1080p,%20h264).mp4" playsinline muted loop preload="none"></video>
                   </div>
                 </div>
 
                 <!-- Video Layer 2 (Stacked Behind) -->
                 <div class="launch-card" data-step="1">
                   <div class="launch-card-inner">
-                    <video class="launch-video" src="Product%20Launch/NaviSavi%20Travel%20Club%20with%20Subtitles%20(2).mov" playsinline muted loop autoplay preload="auto"></video>
+                    <video class="launch-video" data-src="Product%20Launch/NaviSavi%20Travel%20Club%20with%20Subtitles%20(2).mov" playsinline muted loop preload="none"></video>
                   </div>
                 </div>
 
@@ -1066,7 +1068,7 @@
 
             <!-- Authentic Instagram Profile Screen Image -->
             <div class="profile-screen-media">
-              <img src="instagram_profile_real.png" alt="Viral Rao Instagram Profile" class="profile-real-screenshot">
+              <img src="instagram_profile_real.png" alt="Viral Rao Instagram Profile" class="profile-real-screenshot" loading="lazy" decoding="async">
             </div>
 
           </div>
@@ -1095,6 +1097,6 @@
 
   </main>
 
-  <script src="main.js?v=20261214_4"></script>
+  <script src="main.js?v=20261214_5"></script>
 </body>
 </html>

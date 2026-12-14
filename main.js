@@ -22,13 +22,28 @@
   const sections = document.querySelectorAll('section[id], footer[id]');
 
   // Animation State
-  const images = [];
-  let loadedCount = 0;
+  const images = new Array(TOTAL_FRAMES);
+  let preloadStarted = false;
+  let loadedKeyCount = 0;
   let currentFrame = 0;
   let targetFrame = 0;
   let renderedFrameIndex = -1;
   let isLoaded = false;
   let rafId = null;
+
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function hydrateVideos(videoElements, preloadMode = 'metadata') {
+    videoElements.forEach((v) => {
+      if (!v.getAttribute('src') && v.dataset.src) {
+        v.preload = preloadMode;
+        v.src = v.dataset.src;
+        v.load();
+      }
+    });
+  }
 
   // Frame file path generator
   function getFramePath(index) {
@@ -36,12 +51,34 @@
     return `${FRAME_DIR}/frame_${paddedIndex}.jpg`;
   }
 
+  function isFrameReady(idx) {
+    const img = images[idx];
+    return Boolean(img && img.complete && img.naturalWidth > 0);
+  }
+
+  function findNearestLoadedFrame(targetIdx) {
+    if (isFrameReady(targetIdx)) return images[targetIdx];
+    for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+      const forward = targetIdx + offset;
+      if (forward < TOTAL_FRAMES && isFrameReady(forward)) return images[forward];
+      const backward = targetIdx - offset;
+      if (backward >= 0 && isFrameReady(backward)) return images[backward];
+    }
+    return null;
+  }
+
   // Set Canvas Resolution with High-DPI Support
   function resizeCanvas() {
+    if (!canvas || !ctx || isMobileViewport()) return;
+
+    if (!preloadStarted) {
+      preloadImages();
+    }
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
-    
+
     // Re-draw current frame
     renderedFrameIndex = -1;
     drawFrame(Math.round(currentFrame));
@@ -49,10 +86,12 @@
 
   // Draw image with typography cleanly positioned with zero hair/ear overlap
   function drawFrame(frameIndex) {
-    const clampedIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, frameIndex));
-    const img = images[clampedIndex];
+    if (!canvas || !ctx || isMobileViewport()) return;
 
-    if (!img || !img.complete || img.naturalWidth === 0) {
+    const clampedIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, frameIndex));
+    const img = findNearestLoadedFrame(clampedIndex);
+
+    if (!img) {
       return;
     }
 
@@ -169,27 +208,90 @@
 
   // Main Render Loop (Butter-smooth Lerp)
   function renderLoop() {
-    currentFrame += (targetFrame - currentFrame) * LERP_FACTOR;
+    if (!isMobileViewport()) {
+      currentFrame += (targetFrame - currentFrame) * LERP_FACTOR;
 
-    const targetFrameInt = Math.round(currentFrame);
-    if (targetFrameInt !== renderedFrameIndex || window.scrollY < window.innerHeight) {
-      drawFrame(targetFrameInt);
+      const targetFrameInt = Math.round(currentFrame);
+      if (targetFrameInt !== renderedFrameIndex || window.scrollY < window.innerHeight) {
+        drawFrame(targetFrameInt);
+      }
     }
 
     rafId = requestAnimationFrame(renderLoop);
   }
 
-  // Preload all 145 frames
-  function preloadImages() {
+  function loadSingleFrame(index, onDone) {
+    if (images[index]) {
+      if (onDone) onDone();
+      return;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    images[index] = img;
+    const finish = () => {
+      if (onDone) onDone();
+    };
+    img.onload = finish;
+    img.onerror = finish;
+    img.src = getFramePath(index);
+  }
+
+  function loadRemainingFramesInBackground(keySet) {
+    const remaining = [];
     for (let i = 0; i < TOTAL_FRAMES; i++) {
-      const img = new Image();
-      img.src = getFramePath(i);
+      if (!keySet.has(i)) remaining.push(i);
+    }
 
-      const onAssetLoaded = () => {
-        loadedCount++;
-        const percent = Math.min(100, Math.floor((loadedCount / TOTAL_FRAMES) * 100));
+    let cursor = 0;
+    const CONCURRENCY = 6;
 
-        // Update progress UI
+    function nextWorker() {
+      if (cursor >= remaining.length) return;
+      const idx = remaining[cursor++];
+      loadSingleFrame(idx, nextWorker);
+    }
+
+    for (let w = 0; w < CONCURRENCY; w++) {
+      nextWorker();
+    }
+  }
+
+  // Fast staged frame preloader: critical keyframes first, remaining frames in background
+  function preloadImages() {
+    if (preloadStarted) return;
+    preloadStarted = true;
+
+    // On mobile, hero canvas is hidden — skip downloading 40MB of desktop frames and open immediately
+    if (isMobileViewport()) {
+      onAllAssetsReady(true);
+      return;
+    }
+
+    const keyFrames = [];
+    for (let i = 0; i < TOTAL_FRAMES; i += 8) {
+      keyFrames.push(i);
+    }
+    if (keyFrames[keyFrames.length - 1] !== TOTAL_FRAMES - 1) {
+      keyFrames.push(TOTAL_FRAMES - 1);
+    }
+
+    const keySet = new Set(keyFrames);
+    const totalKeys = keyFrames.length;
+    const READY_THRESHOLD = Math.min(totalKeys, 10);
+
+    // Safety fallback so slow connections never stall on the preloader
+    const safetyTimer = setTimeout(() => {
+      if (!isLoaded) {
+        onAllAssetsReady(false);
+        loadRemainingFramesInBackground(keySet);
+      }
+    }, 1500);
+
+    keyFrames.forEach((frameIdx) => {
+      loadSingleFrame(frameIdx, () => {
+        loadedKeyCount++;
+        const percent = Math.min(100, Math.floor((loadedKeyCount / READY_THRESHOLD) * 100));
+
         if (loaderPercent) {
           loaderPercent.textContent = `${percent}%`;
         }
@@ -198,38 +300,38 @@
           progressCircle.style.strokeDashoffset = offset;
         }
 
-        // Draw initial frame as soon as frame 0 is ready
-        if (i === 0 && renderedFrameIndex === -1) {
+        if (frameIdx === 0 && renderedFrameIndex === -1) {
           resizeCanvas();
           drawFrame(0);
         }
 
-        // When all images are loaded
-        if (loadedCount >= TOTAL_FRAMES && !isLoaded) {
-          onAllAssetsReady();
+        if (!isLoaded && isFrameReady(0) && loadedKeyCount >= READY_THRESHOLD) {
+          clearTimeout(safetyTimer);
+          onAllAssetsReady(false);
+          loadRemainingFramesInBackground(keySet);
         }
-      };
-
-      img.onload = onAssetLoaded;
-      img.onerror = onAssetLoaded;
-      images.push(img);
-    }
+      });
+    });
   }
 
   // Finish preloading and activate experience
-  function onAllAssetsReady() {
+  function onAllAssetsReady(instant) {
+    if (isLoaded) return;
     isLoaded = true;
 
+    const delay = instant ? 60 : 200;
     setTimeout(() => {
-      loader.classList.add('loaded');
+      if (loader) loader.classList.add('loaded');
       document.body.classList.add('hero-tools-ready');
-      resizeCanvas();
       updateScrollState();
 
-      if (!rafId) {
-        rafId = requestAnimationFrame(renderLoop);
+      if (!isMobileViewport()) {
+        resizeCanvas();
+        if (!rafId) {
+          rafId = requestAnimationFrame(renderLoop);
+        }
       }
-    }, 350);
+    }, delay);
   }
 
   // Smooth Anchor Navigation
@@ -323,7 +425,8 @@
     let lastX = 0;
     let dragVelocity = 0;
     let isTouchAction = false;
-    let isVisible = true;
+    let isVisible = false;
+    let videosHydrated = false;
     let resumeTimeout = null;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,8 +483,18 @@
       });
     }
 
-    // Video Playback Control (Autoplay All Videos Smoothly)
+    // Video Playback Control (Lazy-hydrate and autoplay only when visible)
+    function ensureReelsHydrated() {
+      if (videosHydrated) return;
+      videosHydrated = true;
+      const reelVideos = items
+        .map(item => item.querySelector('.reel-video-element'))
+        .filter(Boolean);
+      hydrateVideos(reelVideos, 'metadata');
+    }
+
     function startAllVideos() {
+      ensureReelsHydrated();
       items.forEach(item => {
         const video = item.querySelector('.reel-video-element');
         if (video) {
@@ -497,8 +610,7 @@
     // Animation Render Loop
     function animationLoop() {
       const isMobile = checkIsMobile();
-      // On mobile, always run the auto-sliding loop continuously without waiting for IntersectionObserver
-      if (isVisible || isMobile) {
+      if (isVisible) {
         // On mobile, hovering does not pause the carousel so continuous auto-sliding continues uninterrupted
         const effectiveHovered = isMobile ? false : isHovered;
 
@@ -531,8 +643,18 @@
       requestAnimationFrame(animationLoop);
     }
 
-    // Viewport Intersection Observer
+    // Viewport Intersection Observer (pre-hydrate 650px before entering; play only while visible)
     if ('IntersectionObserver' in window) {
+      const preloadObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            ensureReelsHydrated();
+            obs.disconnect();
+          }
+        });
+      }, { rootMargin: '650px 0px 650px 0px', threshold: 0.01 });
+      preloadObserver.observe(viewport);
+
       const visibilityObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           isVisible = entry.isIntersecting;
@@ -542,17 +664,17 @@
             pauseAllVideos();
           }
         });
-      }, { threshold: 0.01 });
+      }, { rootMargin: '120px 0px 120px 0px', threshold: 0.01 });
 
       visibilityObserver.observe(viewport);
     } else {
+      isVisible = true;
       startAllVideos();
     }
 
     // Initialize
     window.addEventListener('resize', renderGallery, { passive: true });
     renderGallery();
-    startAllVideos();
     requestAnimationFrame(animationLoop);
   }
 
@@ -645,6 +767,7 @@
     }
 
     function startVideos() {
+      hydrateVideos(videos, 'auto');
       videos.forEach(v => {
         v.muted = true;
         v.playsInline = true;
@@ -658,6 +781,16 @@
     }
 
     if ('IntersectionObserver' in window) {
+      const preloadObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            hydrateVideos(videos, 'metadata');
+            obs.disconnect();
+          }
+        });
+      }, { rootMargin: '650px 0px 650px 0px', threshold: 0.01 });
+      preloadObserver.observe(section);
+
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           isVisible = entry.isIntersecting;
@@ -669,7 +802,7 @@
             pauseVideos();
           }
         });
-      }, { threshold: 0.01 });
+      }, { rootMargin: '120px 0px 120px 0px', threshold: 0.01 });
 
       observer.observe(section);
     } else {
@@ -686,7 +819,6 @@
     updateLaunchProgress();
     currentProgress = targetProgress;
     renderStack();
-    startVideos();
     requestAnimationFrame(animationLoop);
   }
 
@@ -833,14 +965,16 @@
       if (videos2022Wrap) {
         videos2022Wrap.classList.toggle('is-visible', showVideos);
       }
+      const shouldPlay = (showVideos || window.innerWidth <= 768) && isVisible;
+      if (shouldPlay) {
+        hydrateVideos(videos2022, 'auto');
+      }
       videos2022.forEach(v => {
         v.muted = true;
         v.playsInline = true;
-        if (showVideos || window.innerWidth <= 768) {
-          if (isVisible) {
-            const p = v.play();
-            if (p !== undefined) p.catch(() => {});
-          }
+        if (shouldPlay) {
+          const p = v.play();
+          if (p !== undefined) p.catch(() => {});
         } else {
           v.pause();
         }
@@ -988,6 +1122,16 @@
     });
 
     if ('IntersectionObserver' in window) {
+      const preloadObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            hydrateVideos(videos2022, 'metadata');
+            obs.disconnect();
+          }
+        });
+      }, { rootMargin: '650px 0px 650px 0px', threshold: 0.01 });
+      preloadObserver.observe(section);
+
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           isVisible = entry.isIntersecting;

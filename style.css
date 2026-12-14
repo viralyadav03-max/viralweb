@@ -3304,6 +3304,10 @@ body {
 
 /* --- Mobile Devices & Small Tablets (<= 768px) --- */
 @media (max-width: 768px) {
+  .loader {
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
   .canvas-container {
     display: none !important;
   }
