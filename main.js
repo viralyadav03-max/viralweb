@@ -278,6 +278,29 @@
     } else {
       revealElements.forEach(el => el.classList.add('is-visible'));
     }
+
+    // Subtle cinematic reveal for Hero Stats Panel (starts at 12% opacity, eases to 100% once)
+    const statsPanel = document.querySelector('.hero-stats-panel');
+    if (statsPanel) {
+      if ('IntersectionObserver' in window) {
+        const statsObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          root: null,
+          rootMargin: '0px 0px -15% 0px',
+          threshold: 0.3
+        });
+
+        statsObserver.observe(statsPanel);
+      } else {
+        statsPanel.classList.add('is-visible');
+      }
+    }
   }
 
   // =========================================================================
@@ -790,12 +813,218 @@
     requestAnimationFrame(animationLoop);
   }
 
+  // =========================================================================
+  // Five-Year Career Evolution: Scroll-Driven Vertical Timeline
+  // =========================================================================
+  function initEvolutionTimeline() {
+    const section = document.getElementById('evolution');
+    const pinTrack = document.getElementById('evolutionPinTrack');
+    const stage = document.getElementById('evolutionStage');
+    const lineFill = document.getElementById('evolutionLineFill');
+    const mobileLineFill = document.getElementById('evolutionMobileLineFill');
+    const nodes = Array.from(document.querySelectorAll('.evolution-node'));
+    const milestones = Array.from(document.querySelectorAll('.evolution-milestone'));
+    const videos2022Wrap = document.getElementById('evolution2022Videos');
+    const videos2022 = Array.from(document.querySelectorAll('.evolution-video'));
+
+    if (!section || !pinTrack || !stage || milestones.length === 0) return;
+
+    function sync2022Videos(showVideos) {
+      if (videos2022Wrap) {
+        videos2022Wrap.classList.toggle('is-visible', showVideos);
+      }
+      videos2022.forEach(v => {
+        v.muted = true;
+        v.playsInline = true;
+        if (showVideos || window.innerWidth <= 768) {
+          if (isVisible) {
+            const p = v.play();
+            if (p !== undefined) p.catch(() => {});
+          }
+        } else {
+          v.pause();
+        }
+      });
+    }
+
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      if (lineFill) lineFill.style.transform = 'scaleY(1)';
+      if (mobileLineFill) mobileLineFill.style.transform = 'scaleY(1)';
+      nodes.forEach((n, idx) => n.classList.toggle('is-active', idx === 0));
+      milestones.forEach(m => m.classList.add('is-active'));
+      sync2022Videos(true);
+      return;
+    }
+
+    const NODE_THRESHOLDS = [0, 0.24, 0.49, 0.74, 0.985];
+    const NODE_SCROLL_TARGETS = [0.02, 0.23, 0.445, 0.66, 0.90];
+    let targetLine = 0;
+    let currentLine = 0;
+    let hasEntered = false;
+    let activeIndex = -1;
+    let isVisible = false;
+    let rafId = null;
+
+    function applyMilestoneStates(nextIndex, lineValue) {
+      if (nextIndex === activeIndex && lineValue === undefined) return;
+      activeIndex = nextIndex;
+
+      milestones.forEach((m, i) => {
+        m.classList.toggle('is-active', i === activeIndex);
+        m.classList.toggle('is-past', activeIndex > -1 && i < activeIndex);
+      });
+
+      nodes.forEach((node, i) => {
+        const threshold = NODE_THRESHOLDS[i] ?? 0;
+        const reached = activeIndex > -1 && (i <= activeIndex || (lineValue !== undefined && lineValue >= threshold));
+        node.classList.toggle('is-active', i === activeIndex);
+        node.classList.toggle('is-passed', reached && i < activeIndex);
+      });
+
+      sync2022Videos(activeIndex === 0);
+    }
+
+    function getActiveIndexForLine(lineValue, entered) {
+      if (!entered) return -1;
+      if (lineValue >= NODE_THRESHOLDS[4]) return 4;
+      if (lineValue >= NODE_THRESHOLDS[3]) return 3;
+      if (lineValue >= NODE_THRESHOLDS[2]) return 2;
+      if (lineValue >= NODE_THRESHOLDS[1]) return 1;
+      return 0;
+    }
+
+    function updateEvolution() {
+      const isMobile = window.innerWidth <= 768;
+
+      if (isMobile) {
+        const stageRect = stage.getBoundingClientRect();
+        const triggerY = window.innerHeight * 0.58;
+        const denom = Math.max(1, stageRect.height - 40);
+        const mobileProgress = Math.max(0, Math.min(1, (triggerY - stageRect.top) / denom));
+
+        targetLine = mobileProgress;
+        currentLine = mobileProgress;
+        if (mobileLineFill) {
+          mobileLineFill.style.transform = `scaleY(${mobileProgress.toFixed(4)})`;
+        }
+
+        let mobileActive = -1;
+        if (stageRect.top <= window.innerHeight * 0.82) {
+          mobileActive = 0;
+          milestones.forEach((m, i) => {
+            if (m.getBoundingClientRect().top <= window.innerHeight * 0.66) {
+              mobileActive = i;
+            }
+          });
+        }
+        applyMilestoneStates(mobileActive, mobileProgress);
+        return;
+      }
+
+      const rect = pinTrack.getBoundingClientRect();
+      const totalScrollable = pinTrack.offsetHeight - window.innerHeight;
+      if (totalScrollable <= 0) return;
+
+      const scrolled = -rect.top;
+      const rawProgress = Math.max(0, Math.min(1, scrolled / totalScrollable));
+      targetLine = Math.max(0, Math.min(1, rawProgress / 0.85));
+      hasEntered = rect.top <= window.innerHeight * 0.92;
+
+      const nextActive = getActiveIndexForLine(currentLine, hasEntered);
+      if (nextActive !== activeIndex) {
+        applyMilestoneStates(nextActive, currentLine);
+      }
+    }
+
+    function renderLine() {
+      if (window.innerWidth > 768 && lineFill) {
+        lineFill.style.transform = `scaleY(${currentLine.toFixed(4)})`;
+        const nextActive = getActiveIndexForLine(currentLine, hasEntered);
+        if (nextActive !== activeIndex) {
+          applyMilestoneStates(nextActive, currentLine);
+        }
+      }
+    }
+
+    function animationLoop() {
+      if (!isVisible) {
+        rafId = null;
+        return;
+      }
+
+      const diff = targetLine - currentLine;
+      if (Math.abs(diff) > 0.0005) {
+        currentLine += diff * 0.18;
+        renderLine();
+      } else if (currentLine !== targetLine) {
+        currentLine = targetLine;
+        renderLine();
+      }
+
+      rafId = requestAnimationFrame(animationLoop);
+    }
+
+    function startLoop() {
+      if (!rafId) {
+        rafId = requestAnimationFrame(animationLoop);
+      }
+    }
+
+    nodes.forEach((node, idx) => {
+      node.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          milestones[idx]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const totalScrollable = pinTrack.offsetHeight - window.innerHeight;
+        if (totalScrollable <= 0) return;
+        const trackTop = window.scrollY + pinTrack.getBoundingClientRect().top;
+        const targetY = trackTop + (NODE_SCROLL_TARGETS[idx] ?? 0) * totalScrollable;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) {
+            updateEvolution();
+            startLoop();
+            sync2022Videos(activeIndex === 0);
+          } else {
+            videos2022.forEach(v => v.pause());
+          }
+        });
+      }, { rootMargin: '200px 0px 200px 0px', threshold: 0.01 });
+
+      observer.observe(section);
+    } else {
+      isVisible = true;
+      startLoop();
+    }
+
+    window.addEventListener('scroll', updateEvolution, { passive: true });
+    window.addEventListener('resize', () => {
+      updateEvolution();
+      renderLine();
+    }, { passive: true });
+
+    updateEvolution();
+    currentLine = targetLine;
+    renderLine();
+  }
+
   // Event Listeners
   window.addEventListener('scroll', updateScrollState, { passive: true });
   window.addEventListener('resize', resizeCanvas, { passive: true });
 
   // Initialize
   initScrollReveal();
+  initEvolutionTimeline();
   initNaviSaviReelsGallery();
   initProductLaunchScrollStack();
   initSocialMediaPostersConveyor();
