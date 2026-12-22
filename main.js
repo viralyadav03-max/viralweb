@@ -964,6 +964,19 @@
     const stageContainer = section.querySelector('.evolution-stage-container');
     const milestone2023 = milestones[1] || null;
     const milestone2023Body = milestone2023 ? milestone2023.querySelector('.milestone-body-block') : null;
+    const orbit2024 = document.getElementById('evolution2024Orbit');
+    const orbitItems = orbit2024 ? Array.from(orbit2024.querySelectorAll('.evolution-orbit-item')) : [];
+    const orbitVideos = orbit2024 ? Array.from(orbit2024.querySelectorAll('.evolution-orbit-video')) : [];
+    const milestone2024 = milestones[2] || null;
+    const milestone2024Body = milestone2024 ? milestone2024.querySelector('.milestone-body-block') : null;
+    const videos2025Wrap = document.getElementById('evolution2025Videos');
+    const videos2025 = videos2025Wrap ? Array.from(videos2025Wrap.querySelectorAll('.evolution-2025-video')) : [];
+    const milestone2025 = milestones[3] || null;
+    const milestone2025Body = milestone2025 ? milestone2025.querySelector('.milestone-body-block') : null;
+    const stage2026 = document.getElementById('evolution2026Stage');
+    const teamAvatars2026 = stage2026 ? Array.from(stage2026.querySelectorAll('.evolution-2026-avatar')) : [];
+    const milestone2026 = milestones[4] || null;
+    const milestone2026Body = milestone2026 ? milestone2026.querySelector('.milestone-body-block') : null;
 
     if (!section || !pinTrack || !stage || milestones.length === 0) return;
 
@@ -976,25 +989,150 @@
     let isVisible = false;
     let isVideosMobileVisible = false;
     let isDeckMobileVisible = false;
+    let isOrbitMobileVisible = false;
+    let is2025MobileVisible = false;
+    let is2026MobileVisible = false;
     let deckFrontIndex = 0;
     let deckTimer = null;
     let deckOutTimer = null;
     let deckHovered = false;
+    let orbitAngle = 0;
+    let orbitLastTs = 0;
+    let orbitHovered = false;
+    let orbitRafId = null;
+    let orbit2026Angle = 0;
+    let orbit2026LastTs = 0;
+    let orbit2026Hovered = false;
+    let orbit2026RafId = null;
     let rafId = null;
 
     function syncDeckMount() {
-      if (!deck2023 || !stageContainer || !milestone2023) return;
-      if (isMobileViewport()) {
-        if (deck2023.parentElement !== milestone2023) {
-          milestone2023.insertBefore(deck2023, milestone2023Body || null);
-        }
-      } else if (deck2023.parentElement !== stageContainer) {
-        if (videos2022Wrap && videos2022Wrap.nextSibling) {
-          stageContainer.insertBefore(deck2023, videos2022Wrap.nextSibling);
-        } else {
-          stageContainer.appendChild(deck2023);
+      if (deck2023 && stageContainer && milestone2023) {
+        if (isMobileViewport()) {
+          if (deck2023.parentElement !== milestone2023) {
+            milestone2023.insertBefore(deck2023, milestone2023Body || null);
+          }
+        } else if (deck2023.parentElement !== stageContainer) {
+          if (videos2022Wrap && videos2022Wrap.nextSibling) {
+            stageContainer.insertBefore(deck2023, videos2022Wrap.nextSibling);
+          } else {
+            stageContainer.appendChild(deck2023);
+          }
         }
       }
+
+      if (orbit2024 && stageContainer && milestone2024) {
+        if (isMobileViewport()) {
+          if (orbit2024.parentElement !== milestone2024) {
+            milestone2024.insertBefore(orbit2024, milestone2024Body || null);
+          }
+        } else if (orbit2024.parentElement !== stageContainer) {
+          if (deck2023 && deck2023.nextSibling) {
+            stageContainer.insertBefore(orbit2024, deck2023.nextSibling);
+          } else {
+            stageContainer.appendChild(orbit2024);
+          }
+        }
+      }
+
+      if (videos2025Wrap && stageContainer && milestone2025) {
+        if (isMobileViewport()) {
+          if (videos2025Wrap.parentElement !== milestone2025) {
+            milestone2025.insertBefore(videos2025Wrap, milestone2025Body || null);
+          }
+        } else if (videos2025Wrap.parentElement !== stageContainer) {
+          if (orbit2024 && orbit2024.nextSibling) {
+            stageContainer.insertBefore(videos2025Wrap, orbit2024.nextSibling);
+          } else {
+            stageContainer.appendChild(videos2025Wrap);
+          }
+        }
+      }
+      if (stage2026 && stageContainer && milestone2026) {
+        if (isMobileViewport()) {
+          if (stage2026.parentElement !== milestone2026) {
+            milestone2026.insertBefore(stage2026, milestone2026Body || null);
+          }
+        } else if (stage2026.parentElement !== stageContainer) {
+          if (videos2025Wrap && videos2025Wrap.nextSibling) {
+            stageContainer.insertBefore(stage2026, videos2025Wrap.nextSibling);
+          } else {
+            stageContainer.appendChild(stage2026);
+          }
+        }
+      }
+    }
+
+    function renderOrbit() {
+      if (!orbit2024 || orbitItems.length === 0) return;
+      const w = orbit2024.clientWidth || 320;
+      const h = orbit2024.clientHeight || 240;
+      const rx = w * 0.36;
+      const ry = h * 0.34;
+      const n = orbitItems.length;
+
+      orbitItems.forEach((item, idx) => {
+        const theta = orbitAngle + (idx / n) * Math.PI * 2;
+        const x = Math.cos(theta) * rx;
+        const y = Math.sin(theta) * ry;
+        const depth = (Math.sin(theta) + 1) * 0.5;
+        const scale = 0.84 + depth * 0.22;
+        const opacity = 0.72 + depth * 0.28;
+        const zIndex = Math.round(20 + depth * 40);
+
+        item.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+        item.style.opacity = opacity.toFixed(3);
+        item.style.zIndex = zIndex;
+      });
+    }
+
+    function orbitTick(ts) {
+      if (!orbitRafId) return;
+      if (!orbitLastTs) orbitLastTs = ts;
+      const dt = Math.min(0.05, (ts - orbitLastTs) / 1000);
+      orbitLastTs = ts;
+
+      if (!orbitHovered) {
+        orbitAngle += dt * 0.55;
+        renderOrbit();
+      }
+      orbitRafId = requestAnimationFrame(orbitTick);
+    }
+
+    function startOrbit() {
+      renderOrbit();
+      if (!orbitRafId) {
+        orbitLastTs = 0;
+        orbitRafId = requestAnimationFrame(orbitTick);
+      }
+    }
+
+    function stopOrbit() {
+      if (orbitRafId) {
+        cancelAnimationFrame(orbitRafId);
+        orbitRafId = null;
+      }
+    }
+
+    function sync2024Orbit(showOrbit) {
+      if (!orbit2024) return;
+      orbit2024.classList.toggle('is-visible', showOrbit);
+      const shouldRun = isMobileViewport()
+        ? isOrbitMobileVisible
+        : (showOrbit && isVisible);
+      if (shouldRun) {
+        hydrateVideos(orbitVideos, 'auto');
+        orbitVideos.forEach(v => safePlayVideo(v));
+        startOrbit();
+      } else {
+        orbitVideos.forEach(v => safePauseVideo(v));
+        stopOrbit();
+      }
+    }
+
+    if (orbit2024) {
+      orbit2024.addEventListener('mouseenter', () => { orbitHovered = true; });
+      orbit2024.addEventListener('mouseleave', () => { orbitHovered = false; });
     }
 
     function applyDeckSlots(peelingIndex = -1) {
@@ -1064,6 +1202,20 @@
       deck2023.addEventListener('click', () => { advanceDeck(); });
     }
 
+    function sync2025Videos(show2025) {
+      if (!videos2025Wrap) return;
+      videos2025Wrap.classList.toggle('is-visible', show2025);
+      const shouldPlay = isMobileViewport()
+        ? is2025MobileVisible
+        : (show2025 && isVisible);
+      if (shouldPlay) {
+        hydrateVideos(videos2025, 'auto');
+        videos2025.forEach(v => safePlayVideo(v));
+      } else {
+        videos2025.forEach(v => safePauseVideo(v));
+      }
+    }
+
     function sync2022Videos(showVideos) {
       if (videos2022Wrap) {
         videos2022Wrap.classList.toggle('is-visible', showVideos);
@@ -1079,8 +1231,76 @@
       }
     }
 
+    function render2026Orbit() {
+      if (!stage2026 || teamAvatars2026.length === 0) return;
+      const w = stage2026.clientWidth || (isMobileViewport() ? 320 : 540);
+      const h = stage2026.clientHeight || (isMobileViewport() ? 340 : 480);
+      const rx = w * (isMobileViewport() ? 0.37 : 0.39);
+      const ry = h * (isMobileViewport() ? 0.14 : 0.16);
+      const cy = h * (isMobileViewport() ? 0.62 : 0.60);
+      const total = teamAvatars2026.length;
+
+      teamAvatars2026.forEach((avatar, idx) => {
+        const theta = orbit2026Angle + (idx / total) * Math.PI * 2;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const x = cosT * rx;
+        const y = cy - h * 0.5 + sinT * ry;
+        const depthNorm = (sinT + 1) * 0.5;
+        const scale = 0.78 + depthNorm * 0.34;
+        const z = sinT >= 0 ? Math.round(26 + sinT * 14) : Math.round(14 + sinT * 6);
+        const opacity = 0.55 + depthNorm * 0.45;
+        avatar.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`;
+        avatar.style.zIndex = String(z);
+        avatar.style.opacity = opacity.toFixed(3);
+      });
+    }
+
+    function step2026Orbit(ts) {
+      if (!orbit2026LastTs) orbit2026LastTs = ts;
+      const dt = Math.min((ts - orbit2026LastTs) / 1000, 0.05);
+      orbit2026LastTs = ts;
+      if (!orbit2026Hovered) {
+        orbit2026Angle += dt * 0.38;
+        render2026Orbit();
+      }
+      orbit2026RafId = requestAnimationFrame(step2026Orbit);
+    }
+
+    function start2026Orbit() {
+      if (orbit2026RafId) return;
+      orbit2026LastTs = 0;
+      orbit2026RafId = requestAnimationFrame(step2026Orbit);
+    }
+
+    function stop2026Orbit() {
+      if (!orbit2026RafId) return;
+      cancelAnimationFrame(orbit2026RafId);
+      orbit2026RafId = null;
+      orbit2026LastTs = 0;
+    }
+
+    function sync2026Stage(show2026) {
+      if (!stage2026) return;
+      const shouldShow = isMobileViewport() ? is2026MobileVisible : (isVisible && show2026);
+      stage2026.classList.toggle('is-visible', shouldShow);
+      if (shouldShow) {
+        render2026Orbit();
+        start2026Orbit();
+      } else {
+        stop2026Orbit();
+      }
+    }
+
+    if (stage2026) {
+      stage2026.addEventListener('mouseenter', () => { orbit2026Hovered = true; });
+      stage2026.addEventListener('mouseleave', () => { orbit2026Hovered = false; });
+    }
+
     syncDeckMount();
     applyDeckSlots(-1);
+    renderOrbit();
+    render2026Orbit();
 
     const prefersReducedMotion =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1092,6 +1312,11 @@
       milestones.forEach(m => m.classList.add('is-active'));
       sync2022Videos(true);
       sync2023Deck(true);
+      if (orbit2024) orbit2024.classList.add('is-visible');
+      renderOrbit();
+      sync2025Videos(true);
+      if (stage2026) stage2026.classList.add('is-visible');
+      render2026Orbit();
       return;
     }
 
@@ -1113,6 +1338,9 @@
 
       sync2022Videos(activeIndex === 0);
       sync2023Deck(activeIndex === 1);
+      sync2024Orbit(activeIndex === 2);
+      sync2025Videos(activeIndex === 3);
+      sync2026Stage(activeIndex === 4);
     }
 
     function getActiveIndexForLine(lineValue, entered) {
@@ -1218,6 +1446,8 @@
         entries.forEach(entry => {
           if (entry.isIntersecting) {
             hydrateVideos(videos2022, 'auto');
+            hydrateVideos(orbitVideos, 'metadata');
+            hydrateVideos(videos2025, 'metadata');
             obs.disconnect();
           }
         });
@@ -1248,6 +1478,42 @@
         mobileDeckObserver.observe(deck2023);
       }
 
+      if (orbit2024) {
+        const mobileOrbitObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            isOrbitMobileVisible = entry.isIntersecting;
+            if (isMobileViewport()) {
+              sync2024Orbit(activeIndex === 2);
+            }
+          });
+        }, { rootMargin: '300px 0px 300px 0px', threshold: 0.01 });
+        mobileOrbitObserver.observe(orbit2024);
+      }
+
+      if (videos2025Wrap) {
+        const mobile2025Observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            is2025MobileVisible = entry.isIntersecting;
+            if (isMobileViewport()) {
+              sync2025Videos(activeIndex === 3);
+            }
+          });
+        }, { rootMargin: '300px 0px 300px 0px', threshold: 0.01 });
+        mobile2025Observer.observe(videos2025Wrap);
+      }
+
+      if (stage2026) {
+        const mobile2026Observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            is2026MobileVisible = entry.isIntersecting;
+            if (isMobileViewport()) {
+              sync2026Stage(activeIndex === 4);
+            }
+          });
+        }, { rootMargin: '300px 0px 300px 0px', threshold: 0.01 });
+        mobile2026Observer.observe(stage2026);
+      }
+
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           isVisible = entry.isIntersecting;
@@ -1256,9 +1522,16 @@
             startLoop();
             sync2022Videos(activeIndex === 0);
             sync2023Deck(activeIndex === 1);
+            sync2024Orbit(activeIndex === 2);
+            sync2025Videos(activeIndex === 3);
+            sync2026Stage(activeIndex === 4);
           } else {
             videos2022.forEach(v => safePauseVideo(v));
             stopDeckCycle();
+            orbitVideos.forEach(v => safePauseVideo(v));
+            stopOrbit();
+            videos2025.forEach(v => safePauseVideo(v));
+            stop2026Orbit();
           }
         });
       }, { rootMargin: '200px 0px 200px 0px', threshold: 0.01 });
@@ -1275,6 +1548,11 @@
       updateEvolution();
       renderLine();
       sync2023Deck(activeIndex === 1);
+      sync2024Orbit(activeIndex === 2);
+      sync2025Videos(activeIndex === 3);
+      sync2026Stage(activeIndex === 4);
+      renderOrbit();
+      render2026Orbit();
     }, { passive: true });
 
     updateEvolution();

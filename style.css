@@ -1864,6 +1864,318 @@ body {
     opacity 0.2s ease;
 }
 
+/* 2024 Global Content Orbit — 8 Circularly Rotating Videos */
+.evolution-2024-orbit {
+  position: absolute;
+  top: clamp(0px, 0.6vh, 10px);
+  right: clamp(28px, 4.2vw, 76px);
+  width: clamp(290px, 30vw, 390px);
+  height: clamp(220px, 33vh, 310px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 18px, 0) scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s ease,
+    visibility 0s linear 0.35s;
+  will-change: opacity, transform;
+}
+
+.evolution-2024-orbit.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    visibility 0s linear 0s;
+}
+
+.evolution-orbit-ring {
+  position: absolute;
+  width: 72%;
+  height: 70%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 90, 31, 0.28);
+  box-shadow: inset 0 0 36px rgba(255, 90, 31, 0.06);
+  pointer-events: none;
+}
+
+.evolution-orbit-core {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+  box-shadow: 0 0 24px rgba(255, 90, 31, 0.85), 0 0 54px rgba(255, 90, 31, 0.35);
+  pointer-events: none;
+}
+
+.evolution-orbit-item {
+  position: absolute;
+  width: clamp(46px, 4.1vw, 62px);
+  aspect-ratio: 9 / 14;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0a0a0c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.evolution-orbit-item:hover {
+  border-color: rgba(255, 90, 31, 0.75);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.95), 0 0 22px rgba(255, 90, 31, 0.35);
+}
+
+.evolution-orbit-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 2025 B2B Dual Screen Recordings (Overlapping Diagonal Pair, Lowered to 2025 Level) */
+.evolution-2025-videos {
+  position: absolute;
+  top: clamp(118px, 15vh, 170px);
+  right: clamp(28px, 4.2vw, 76px);
+  width: clamp(350px, 37vw, 500px);
+  height: clamp(185px, 24vh, 245px);
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.evolution-2025-videos.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.45s ease 0.08s,
+    visibility 0s linear 0s;
+}
+
+.evolution-2025-card {
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0a0a0c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.88);
+  opacity: 0;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.evolution-2025-card.is-left {
+  top: 0;
+  left: 0;
+  z-index: 1;
+  transform: translate3d(-24px, 16px, 0) rotate(-4deg) scale(0.95);
+}
+
+.evolution-2025-card.is-right {
+  bottom: 0;
+  right: 0;
+  z-index: 2;
+  border-color: rgba(255, 90, 31, 0.38);
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.92), 0 0 26px rgba(255, 90, 31, 0.14);
+  transform: translate3d(24px, 16px, 0) rotate(4deg) scale(0.95);
+}
+
+.evolution-2025-videos.is-visible .evolution-2025-card.is-left {
+  opacity: 0.94;
+  transform: translate3d(0, 0, 0) rotate(-2.5deg) scale(1);
+  transition-delay: 0.1s;
+}
+
+.evolution-2025-videos.is-visible .evolution-2025-card.is-right {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(2deg) scale(1);
+  transition-delay: 0.18s;
+}
+
+.evolution-2025-videos.is-visible .evolution-2025-card:hover {
+  z-index: 6;
+  opacity: 1;
+  transition-delay: 0s;
+  transform: translate3d(0, -6px, 0) rotate(0deg) scale(1.05);
+  border-color: rgba(255, 90, 31, 0.72);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.95), 0 0 26px rgba(255, 90, 31, 0.28);
+}
+
+.evolution-2025-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 2026 Creative Leadership — Emerging Portrait + 8-Person Team Orbit */
+.evolution-2026-stage {
+  position: absolute;
+  top: clamp(6px, 1vh, 18px);
+  right: clamp(28px, 4.2vw, 76px);
+  width: clamp(310px, 32vw, 420px);
+  height: clamp(245px, 34vh, 315px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.evolution-2026-stage.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.45s ease 0.06s,
+    visibility 0s linear 0s;
+}
+
+.evolution-2026-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate3d(-50%, 10px, 0);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 15px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-cream);
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.evolution-2026-stage.is-visible .evolution-2026-badge {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.evolution-2026-glow {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 68%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 90, 31, 0.24) 0%, rgba(255, 90, 31, 0.06) 45%, transparent 72%);
+  filter: blur(24px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.evolution-2026-ring {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  height: 36%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 90, 31, 0.28);
+  box-shadow: 0 0 24px rgba(255, 90, 31, 0.12), inset 0 0 20px rgba(255, 90, 31, 0.08);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.evolution-2026-portrait-wrap {
+  position: relative;
+  z-index: 22;
+  height: 82%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transform: translate3d(0, 48px, 0) scale(0.95);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  will-change: transform, opacity;
+  mask-image: linear-gradient(to top, transparent 0%, black 22%, black 100%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 22%, black 100%);
+}
+
+.evolution-2026-stage.is-visible .evolution-2026-portrait-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.evolution-2026-portrait {
+  height: 100%;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 38px rgba(0, 0, 0, 0.85));
+}
+
+.evolution-2026-avatar {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  width: clamp(42px, 3.8vw, 54px);
+  height: clamp(42px, 3.8vw, 54px);
+  margin-left: calc(clamp(42px, 3.8vw, 54px) * -0.5);
+  margin-top: calc(clamp(42px, 3.8vw, 54px) * -0.5);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #111114;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.85), 0 0 14px rgba(255, 90, 31, 0.25);
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.evolution-2026-avatar:hover {
+  border-color: var(--accent-orange);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 90, 31, 0.55);
+}
+
+.evolution-2026-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .evolution-eyebrow-row {
   display: flex;
   align-items: center;
@@ -2275,6 +2587,33 @@ body {
 
   .evolution-deck-card {
     width: clamp(235px, 25vw, 310px);
+  }
+
+  .evolution-2024-orbit {
+    width: clamp(255px, 28vw, 330px);
+    height: clamp(185px, 29vh, 245px);
+  }
+
+  .evolution-orbit-item {
+    width: clamp(48px, 4.4vw, 62px);
+  }
+
+  .evolution-2025-videos {
+    top: clamp(92px, 13vh, 130px);
+    width: clamp(300px, 34vw, 410px);
+    height: clamp(150px, 21vh, 195px);
+  }
+
+  .evolution-2026-stage {
+    width: clamp(265px, 28vw, 350px);
+    height: clamp(200px, 30vh, 255px);
+  }
+
+  .evolution-2026-avatar {
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+    margin-top: -20px;
   }
 
   .evolution-rail {
@@ -3562,7 +3901,10 @@ body {
   }
 
   .evolution-milestone[data-milestone="0"] .milestone-header-block,
-  .evolution-milestone[data-milestone="1"] .milestone-header-block {
+  .evolution-milestone[data-milestone="1"] .milestone-header-block,
+  .evolution-milestone[data-milestone="2"] .milestone-header-block,
+  .evolution-milestone[data-milestone="3"] .milestone-header-block,
+  .evolution-milestone[data-milestone="4"] .milestone-header-block {
     max-width: 55%;
   }
 
@@ -3580,6 +3922,36 @@ body {
 
   .evolution-deck-card {
     width: clamp(205px, 28vw, 280px);
+  }
+
+  .evolution-2024-orbit {
+    right: 16px;
+    width: clamp(235px, 31vw, 310px);
+    height: clamp(180px, 25vh, 235px);
+  }
+
+  .evolution-orbit-item {
+    width: clamp(46px, 5vw, 60px);
+  }
+
+  .evolution-2025-videos {
+    top: clamp(100px, 14vh, 145px);
+    right: 16px;
+    width: clamp(250px, 34vw, 340px);
+    height: clamp(135px, 18vh, 175px);
+  }
+
+  .evolution-2026-stage {
+    right: 16px;
+    width: clamp(245px, 32vw, 320px);
+    height: clamp(200px, 27vh, 250px);
+  }
+
+  .evolution-2026-avatar {
+    width: 38px;
+    height: 38px;
+    margin-left: -19px;
+    margin-top: -19px;
   }
 
   .evolution-video-card {
@@ -4089,8 +4461,89 @@ body {
   }
 
   .evolution-milestone[data-milestone="0"] .milestone-header-block,
-  .evolution-milestone[data-milestone="1"] .milestone-header-block {
+  .evolution-milestone[data-milestone="1"] .milestone-header-block,
+  .evolution-milestone[data-milestone="2"] .milestone-header-block,
+  .evolution-milestone[data-milestone="3"] .milestone-header-block,
+  .evolution-milestone[data-milestone="4"] .milestone-header-block {
     max-width: 100%;
+  }
+
+  .evolution-2026-stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    max-width: 320px;
+    height: 255px;
+    margin: 6px auto 6px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .evolution-2026-badge,
+  .evolution-2026-portrait-wrap {
+    opacity: 1;
+    transform: none;
+  }
+
+  .evolution-2026-badge {
+    transform: translateX(-50%);
+    font-size: 11.5px;
+    padding: 5px 12px;
+  }
+
+  .evolution-2026-avatar {
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+    margin-top: -20px;
+  }
+
+  .evolution-2025-videos {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    max-width: 340px;
+    height: 155px;
+    margin: 6px auto 8px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .evolution-2025-card {
+    width: 62%;
+    opacity: 1;
+    border-radius: 10px;
+  }
+
+  .evolution-2025-card.is-left {
+    transform: rotate(-2.5deg);
+  }
+
+  .evolution-2025-card.is-right {
+    transform: rotate(2deg);
+  }
+
+  .evolution-2024-orbit {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    max-width: 310px;
+    height: 225px;
+    margin: 6px auto 6px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .evolution-orbit-item {
+    width: 44px;
+    border-radius: 8px;
   }
 
   .evolution-2023-deck {
