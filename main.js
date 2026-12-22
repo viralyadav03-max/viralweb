@@ -520,7 +520,7 @@
       const reelVideos = items
         .map(item => item.querySelector('.reel-video-element'))
         .filter(Boolean);
-      hydrateVideos(reelVideos, 'metadata');
+      hydrateVideos(reelVideos, 'auto');
     }
 
     function startAllVideos() {
@@ -668,7 +668,7 @@
             obs.disconnect();
           }
         });
-      }, { rootMargin: '650px 0px 650px 0px', threshold: 0.01 });
+      }, { rootMargin: '1800px 0px 1800px 0px', threshold: 0.01 });
       preloadObserver.observe(viewport);
 
       const visibilityObserver = new IntersectionObserver((entries) => {
@@ -959,6 +959,11 @@
     const milestones = Array.from(document.querySelectorAll('.evolution-milestone'));
     const videos2022Wrap = document.getElementById('evolution2022Videos');
     const videos2022 = Array.from(document.querySelectorAll('.evolution-video'));
+    const deck2023 = document.getElementById('evolution2023Deck');
+    const deckCards = deck2023 ? Array.from(deck2023.querySelectorAll('.evolution-deck-card')) : [];
+    const stageContainer = section.querySelector('.evolution-stage-container');
+    const milestone2023 = milestones[1] || null;
+    const milestone2023Body = milestone2023 ? milestone2023.querySelector('.milestone-body-block') : null;
 
     if (!section || !pinTrack || !stage || milestones.length === 0) return;
 
@@ -970,7 +975,94 @@
     let activeIndex = -1;
     let isVisible = false;
     let isVideosMobileVisible = false;
+    let isDeckMobileVisible = false;
+    let deckFrontIndex = 0;
+    let deckTimer = null;
+    let deckOutTimer = null;
+    let deckHovered = false;
     let rafId = null;
+
+    function syncDeckMount() {
+      if (!deck2023 || !stageContainer || !milestone2023) return;
+      if (isMobileViewport()) {
+        if (deck2023.parentElement !== milestone2023) {
+          milestone2023.insertBefore(deck2023, milestone2023Body || null);
+        }
+      } else if (deck2023.parentElement !== stageContainer) {
+        if (videos2022Wrap && videos2022Wrap.nextSibling) {
+          stageContainer.insertBefore(deck2023, videos2022Wrap.nextSibling);
+        } else {
+          stageContainer.appendChild(deck2023);
+        }
+      }
+    }
+
+    function applyDeckSlots(peelingIndex = -1) {
+      const n = deckCards.length;
+      if (n === 0) return;
+      deckCards.forEach((card, i) => {
+        if (i === peelingIndex) {
+          card.setAttribute('data-slot', 'out');
+        } else {
+          const slot = (i - deckFrontIndex + n) % n;
+          card.setAttribute('data-slot', String(slot));
+        }
+      });
+    }
+
+    function advanceDeck() {
+      const n = deckCards.length;
+      if (n < 2) return;
+      const outgoing = deckFrontIndex;
+      deckFrontIndex = (deckFrontIndex + 1) % n;
+      applyDeckSlots(outgoing);
+
+      if (deckOutTimer) clearTimeout(deckOutTimer);
+      deckOutTimer = setTimeout(() => {
+        if (deckCards[outgoing]) {
+          deckCards[outgoing].setAttribute('data-slot', String(n - 1));
+        }
+      }, 190);
+    }
+
+    function startDeckCycle() {
+      if (deckTimer || deckCards.length < 2) return;
+      deckTimer = setInterval(() => {
+        if (!deckHovered) {
+          advanceDeck();
+        }
+      }, 1300);
+    }
+
+    function stopDeckCycle() {
+      if (deckTimer) {
+        clearInterval(deckTimer);
+        deckTimer = null;
+      }
+      if (deckOutTimer) {
+        clearTimeout(deckOutTimer);
+        deckOutTimer = null;
+      }
+    }
+
+    function sync2023Deck(showDeck) {
+      if (!deck2023) return;
+      deck2023.classList.toggle('is-visible', showDeck);
+      const shouldCycle = isMobileViewport()
+        ? isDeckMobileVisible
+        : (showDeck && isVisible);
+      if (shouldCycle) {
+        startDeckCycle();
+      } else {
+        stopDeckCycle();
+      }
+    }
+
+    if (deck2023) {
+      deck2023.addEventListener('mouseenter', () => { deckHovered = true; });
+      deck2023.addEventListener('mouseleave', () => { deckHovered = false; });
+      deck2023.addEventListener('click', () => { advanceDeck(); });
+    }
 
     function sync2022Videos(showVideos) {
       if (videos2022Wrap) {
@@ -987,6 +1079,9 @@
       }
     }
 
+    syncDeckMount();
+    applyDeckSlots(-1);
+
     const prefersReducedMotion =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -996,6 +1091,7 @@
       nodes.forEach((n, idx) => n.classList.toggle('is-active', idx === 0));
       milestones.forEach(m => m.classList.add('is-active'));
       sync2022Videos(true);
+      sync2023Deck(true);
       return;
     }
 
@@ -1016,6 +1112,7 @@
       });
 
       sync2022Videos(activeIndex === 0);
+      sync2023Deck(activeIndex === 1);
     }
 
     function getActiveIndexForLine(lineValue, entered) {
@@ -1139,6 +1236,18 @@
         mobileVideosObserver.observe(videos2022Wrap);
       }
 
+      if (deck2023) {
+        const mobileDeckObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            isDeckMobileVisible = entry.isIntersecting;
+            if (isMobileViewport()) {
+              sync2023Deck(activeIndex === 1);
+            }
+          });
+        }, { rootMargin: '250px 0px 250px 0px', threshold: 0.01 });
+        mobileDeckObserver.observe(deck2023);
+      }
+
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           isVisible = entry.isIntersecting;
@@ -1146,8 +1255,10 @@
             updateEvolution();
             startLoop();
             sync2022Videos(activeIndex === 0);
+            sync2023Deck(activeIndex === 1);
           } else {
             videos2022.forEach(v => safePauseVideo(v));
+            stopDeckCycle();
           }
         });
       }, { rootMargin: '200px 0px 200px 0px', threshold: 0.01 });
@@ -1160,8 +1271,10 @@
 
     window.addEventListener('scroll', updateEvolution, { passive: true });
     window.addEventListener('resize', () => {
+      syncDeckMount();
       updateEvolution();
       renderLine();
+      sync2023Deck(activeIndex === 1);
     }, { passive: true });
 
     updateEvolution();
